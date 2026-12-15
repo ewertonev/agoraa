@@ -1,0 +1,896 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Parábola Interativa</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+
+<style>
+:root {
+  --bg:#F3F5F9;
+  --surface:#FFFFFF;
+  --canvas:#FFFFFF;
+  --fg:#16213E;
+  --muted:#4A5568;
+  --line:#D9DEEA;
+  --grid:#E6E9F1;
+  --axis:#8A93A8;
+  --blue:#2457C5;
+  --coral:#BC3A18;
+  --teal:#1F7A6B;
+  --ink-chip:#16213E;
+  --display:'Space Grotesk','Inter',Arial,sans-serif;
+  --text:'Inter',Arial,sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#12182B;
+    --surface:#1B2440;
+    --canvas:#151C33;
+    --fg:#ECEFF8;
+    --muted:#A9B3CC;
+    --line:#2F3B63;
+    --grid:#242E4F;
+    --axis:#6A78A3;
+    --blue:#8FB0FF;
+    --coral:#FF9E80;
+    --teal:#6FD3C0;
+    --ink-chip:#ECEFF8;
+    color-scheme:dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg:#12182B;
+  --surface:#1B2440;
+  --canvas:#151C33;
+  --fg:#ECEFF8;
+  --muted:#A9B3CC;
+  --line:#2F3B63;
+  --grid:#242E4F;
+  --axis:#6A78A3;
+  --blue:#8FB0FF;
+  --coral:#FF9E80;
+  --teal:#6FD3C0;
+  --ink-chip:#ECEFF8;
+  color-scheme:dark;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:var(--text);
+  font-size:16px;
+  line-height:1.5;
+  padding:24px 16px 40px;
+}
+
+.wrap {
+  max-width:1180px;
+  margin:0 auto;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+
+h1 {
+  font-family:var(--display);
+  font-size:clamp(28px,5vw,40px);
+  line-height:1.1;
+  margin:0;
+}
+
+.sub {
+  margin:6px 0 0;
+  color:var(--muted);
+  max-width:62ch;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:20px;
+}
+
+@media (min-width:900px) {
+  .grid {
+    grid-template-columns:minmax(0,1fr) 360px;
+    align-items:start;
+  }
+}
+
+.stage {
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  min-width:0;
+}
+
+.eq {
+  font-family:var(--display);
+  font-weight:700;
+  font-size:clamp(24px,4vw,34px);
+  color:var(--blue);
+  margin:0;
+  overflow-wrap:anywhere;
+}
+
+canvas {
+  width:100%;
+  aspect-ratio:4/3;
+  display:block;
+  background:var(--canvas);
+  border:1px solid var(--line);
+  border-radius:12px;
+  touch-action:none;
+}
+
+.panel {
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  min-width:0;
+}
+
+.box {
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px;
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  min-width:0;
+}
+
+.box h2 {
+  font-family:var(--display);
+  font-size:18px;
+  margin:0;
+}
+
+fieldset {
+  border:0;
+  margin:0;
+  padding:0;
+  display:flex;
+  gap:20px;
+  flex-wrap:wrap;
+}
+
+legend {
+  font-size:14px;
+  font-weight:600;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+
+label.opt {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  cursor:pointer;
+}
+
+input[type=radio],
+input[type=checkbox],
+input[type=range] {
+  accent-color:var(--blue);
+}
+
+.ctl {
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:4px 12px;
+  align-items:center;
+}
+
+.ctl label {
+  font-size:14px;
+  font-weight:600;
+  color:var(--muted);
+}
+
+.ctl output {
+  font-family:var(--display);
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+}
+
+.ctl input[type=range] {
+  grid-column:1/-1;
+  width:100%;
+  min-width:0;
+}
+
+.presets {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+button {
+  font:inherit;
+  font-weight:600;
+  color:var(--fg);
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 12px;
+  cursor:pointer;
+}
+
+button:hover {
+  border-color:var(--blue);
+}
+
+:focus-visible {
+  outline:3px solid var(--blue);
+  outline-offset:2px;
+}
+
+dl {
+  margin:0;
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:8px 12px;
+  align-items:baseline;
+}
+
+dt {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:14px;
+  font-weight:600;
+  color:var(--muted);
+}
+
+dd {
+  margin:0;
+  font-family:var(--display);
+  font-weight:500;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+
+.sw {
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  flex:none;
+}
+
+.warn {
+  color:var(--coral);
+  font-weight:600;
+  margin:0;
+}
+
+.dist {
+  display:grid;
+  gap:6px;
+  font-family:var(--display);
+  font-variant-numeric:tabular-nums;
+}
+
+.dist .f {
+  color:var(--coral);
+}
+
+.dist .d {
+  color:var(--teal);
+}
+
+.ok {
+  font-family:var(--text);
+  font-size:14px;
+  color:var(--muted);
+}
+
+@media (prefers-reduced-motion:reduce) {
+  * {
+    transition:none!important;
+    animation:none!important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="wrap">
+
+<header>
+<h1>Parábola interativa</h1>
+<p class="sub">
+Mude a orientação, o valor de p e o vértice.
+O gráfico, a equação, o foco e a diretriz acompanham,
+e o ponto P mostra que d(P, F) = d(P, d).
+</p>
+</header>
+
+<div class="grid">
+
+<section class="stage" aria-label="Gráfico">
+<p class="eq" id="eq" aria-live="polite"></p>
+<canvas id="cv" role="img"
+aria-label="Plano cartesiano com a parábola, o foco, a diretriz e o ponto P"></canvas>
+</section>
+
+<aside class="panel">
+
+<div class="box">
+<h2>Parâmetros</h2>
+
+<fieldset>
+<legend>Orientação</legend>
+
+<label class="opt" for="oV">
+<input type="radio" name="o" id="oV" value="v" checked>
+Vertical (x²)
+</label>
+
+<label class="opt" for="oH">
+<input type="radio" name="o" id="oH" value="h">
+Horizontal (y²)
+</label>
+</fieldset>
+
+<div class="ctl">
+<label for="p">p (vértice ao foco)</label>
+<output id="pO" for="p"></output>
+<input type="range" id="p" min="-6" max="6" step="0.25" value="2">
+</div>
+
+<div class="ctl">
+<label for="h">h (vértice em x)</label>
+<output id="hO" for="h"></output>
+<input type="range" id="h" min="-6" max="6" step="1" value="0">
+</div>
+
+<div class="ctl">
+<label for="k">k (vértice em y)</label>
+<output id="kO" for="k"></output>
+<input type="range" id="k" min="-5" max="5" step="1" value="0">
+</div>
+
+<div class="ctl">
+<label for="t">Posição do ponto P</label>
+<output id="tO" for="t"></output>
+<input type="range" id="t" min="-8" max="8" step="0.25" value="4">
+</div>
+
+<label class="opt" for="dist">
+<input type="checkbox" id="dist" checked>
+Mostrar as duas distâncias
+</label>
+
+<div class="presets">
+<button type="button" id="ex1">Exemplo 1: x² = 8y</button>
+<button type="button" id="ex2">Exemplo 2: y² = −12x</button>
+</div>
+</div>
+
+<div class="box">
+<h2>Elementos</h2>
+
+<p class="warn" id="warn" hidden>
+Com p = 0 não existe parábola. Escolha um p diferente de zero.
+</p>
+
+<dl>
+<dt><span class="sw" style="background:var(--ink-chip)"></span>Vértice</dt>
+<dd id="rV"></dd>
+
+<dt><span class="sw" style="background:var(--coral)"></span>Foco</dt>
+<dd id="rF"></dd>
+
+<dt><span class="sw" style="background:var(--teal)"></span>Diretriz</dt>
+<dd id="rD"></dd>
+
+<dt><span class="sw" style="background:var(--axis)"></span>Eixo</dt>
+<dd id="rA"></dd>
+
+<dt><span class="sw" style="background:var(--blue)"></span>Abertura</dt>
+<dd id="rC"></dd>
+</dl>
+</div>
+
+<div class="box">
+<h2>Ponto P</h2>
+<div class="dist" id="rP"></div>
+</div>
+
+</aside>
+</div>
+</div>
+
+<script>
+(function(){
+
+var M='−';
+
+var $=function(id){
+  return document.getElementById(id);
+};
+
+var S={
+  o:'v',
+  p:2,
+  h:0,
+  k:0,
+  t:4,
+  dist:true
+};
+
+function num(v){
+  var r=Math.round(Math.abs(v)*100)/100;
+  return String(r).replace('.',',');
+}
+
+function fmt(v){
+  var r=Math.round(v*100)/100;
+  return (r<0?M:'')+num(r);
+}
+
+function off(name,c){
+  return c===0?name:'('+name+' '+(c>0?M:'+')+' '+num(c)+')';
+}
+
+function geo(){
+
+  var p=S.p,h=S.h,k=S.k,v=S.o==='v';
+
+  var g={
+    v:v,
+    fx:v?h:h+p,
+    fy:v?k+p:k
+  };
+
+  g.dirLabel=v?'y = '+fmt(k-p):'x = '+fmt(h-p);
+  g.axisLabel=v?'x = '+fmt(h):'y = '+fmt(k);
+
+  g.open=v
+    ?(p>0?'para cima':'para baixo')
+    :(p>0?'para a direita':'para a esquerda');
+
+  var px,py;
+
+  if(v){
+    px=h+S.t;
+    py=k+S.t*S.t/(4*p);
+  }else{
+    py=k+S.t;
+    px=h+S.t*S.t/(4*p);
+  }
+
+  g.px=px;
+  g.py=py;
+
+  g.dF=Math.hypot(px-g.fx,py-g.fy);
+
+  g.footX=v?px:h-p;
+  g.footY=v?k-p:py;
+
+  g.dD=v
+    ?Math.abs(py-(k-p))
+    :Math.abs(px-(h-p));
+
+  return g;
+}
+
+function equation(){
+
+  var v=S.o==='v',c=4*S.p;
+
+  var a=v?'x':'y';
+  var b=v?'y':'x';
+
+  var ca=v?S.h:S.k;
+  var cb=v?S.k:S.h;
+
+  var left=(ca===0?a:off(a,ca))+'²';
+
+  var cs=c===1?'':(c===-1?M:fmt(c));
+
+  var right=cb===0?cs+b:cs+off(b,cb);
+
+  return left+' = '+right;
+}
+
+function colors(){
+
+  var cs=getComputedStyle(document.documentElement);
+
+  var g=function(n){
+    return cs.getPropertyValue(n).trim();
+  };
+
+  return {
+    grid:g('--grid'),
+    axis:g('--axis'),
+    blue:g('--blue'),
+    coral:g('--coral'),
+    teal:g('--teal'),
+    ink:g('--ink-chip'),
+    bg:g('--canvas'),
+    fg:g('--fg'),
+    muted:g('--muted')
+  };
+}
+
+function draw(){
+
+  var cv=$('cv');
+  var dpr=window.devicePixelRatio||1;
+
+  var w=cv.clientWidth;
+  var H=cv.clientHeight;
+
+  if(!w||!H)return;
+
+  if(cv.width!==Math.round(w*dpr)||
+     cv.height!==Math.round(H*dpr)){
+    cv.width=Math.round(w*dpr);
+    cv.height=Math.round(H*dpr);
+  }
+
+  var ctx=cv.getContext('2d');
+
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  var C=colors();
+
+  ctx.clearRect(0,0,w,H);
+
+  var s=w/22;
+
+  var X=function(x){
+    return w/2+x*s;
+  };
+
+  var Y=function(y){
+    return H/2-y*s;
+  };
+
+  var xmax=11;
+  var ymax=H/s/2;
+
+  var small=w<520;
+  var i;
+
+  ctx.lineWidth=1;
+  ctx.strokeStyle=C.grid;
+  ctx.beginPath();
+
+  for(i=-Math.floor(xmax);i<=xmax;i++){
+    ctx.moveTo(X(i),0);
+    ctx.lineTo(X(i),H);
+  }
+
+  for(i=-Math.floor(ymax);i<=ymax;i++){
+    ctx.moveTo(0,Y(i));
+    ctx.lineTo(w,Y(i));
+  }
+
+  ctx.stroke();
+
+  ctx.strokeStyle=C.axis;
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+
+  ctx.moveTo(0,Y(0));
+  ctx.lineTo(w,Y(0));
+
+  ctx.moveTo(X(0),0);
+  ctx.lineTo(X(0),H);
+
+  ctx.stroke();
+
+  ctx.fillStyle=C.muted;
+  ctx.font='11px Inter, Arial, sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='top';
+
+  var step=small?4:2;
+
+  for(i=-10;i<=10;i+=step){
+    if(i!==0){
+      ctx.fillText(String(i).replace('-',M),X(i),Y(0)+4);
+    }
+  }
+
+  ctx.textAlign='right';
+  ctx.textBaseline='middle';
+
+  for(i=-Math.floor(ymax);i<=ymax;i+=step){
+    if(i!==0&&Math.abs(i)<ymax-0.5){
+      ctx.fillText(String(i).replace('-',M),X(0)-5,Y(i));
+    }
+  }
+
+  if(Math.abs(S.p)<0.01)return;
+
+  var g=geo();
+  var p=S.p,h=S.h,k=S.k;
+
+  // Diretriz
+  ctx.strokeStyle=C.teal;
+  ctx.lineWidth=2.5;
+  ctx.beginPath();
+
+  if(g.v){
+    ctx.moveTo(0,Y(k-p));
+    ctx.lineTo(w,Y(k-p));
+  }else{
+    ctx.moveTo(X(h-p),0);
+    ctx.lineTo(X(h-p),H);
+  }
+
+  ctx.stroke();
+
+  // Eixo de simetria
+  ctx.strokeStyle=C.axis;
+  ctx.lineWidth=2;
+  ctx.setLineDash([8,6]);
+  ctx.beginPath();
+
+  if(g.v){
+    ctx.moveTo(X(h),0);
+    ctx.lineTo(X(h),H);
+  }else{
+    ctx.moveTo(0,Y(k));
+    ctx.lineTo(w,Y(k));
+  }
+
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Curva
+  ctx.strokeStyle=C.blue;
+  ctx.lineWidth=3.5;
+  ctx.lineJoin='round';
+  ctx.beginPath();
+
+  var first=true,u;
+
+  for(u=-40;u<=40;u+=0.05){
+
+    var x,y;
+
+    if(g.v){
+      x=h+u;
+      y=k+u*u/(4*p);
+    }else{
+      y=k+u;
+      x=h+u*u/(4*p);
+    }
+
+    if(Math.abs(X(x))>w*3||Math.abs(Y(y))>H*3){
+      first=true;
+      continue;
+    }
+
+    if(first){
+      ctx.moveTo(X(x),Y(y));
+      first=false;
+    }else{
+      ctx.lineTo(X(x),Y(y));
+    }
+  }
+
+  ctx.stroke();
+
+  // Distâncias
+  if(S.dist){
+
+    ctx.lineWidth=2.5;
+    ctx.strokeStyle=C.coral;
+    ctx.beginPath();
+
+    ctx.moveTo(X(g.px),Y(g.py));
+    ctx.lineTo(X(g.fx),Y(g.fy));
+
+    ctx.stroke();
+
+    ctx.strokeStyle=C.teal;
+    ctx.setLineDash([6,5]);
+    ctx.beginPath();
+
+    ctx.moveTo(X(g.px),Y(g.py));
+    ctx.lineTo(X(g.footX),Y(g.footY));
+
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function dot(x,y,r,col){
+    ctx.fillStyle=col;
+    ctx.beginPath();
+    ctx.arc(X(x),Y(y),r,0,6.2832);
+    ctx.fill();
+  }
+
+  function label(t,x,y,col){
+
+    ctx.font='700 15px "Space Grotesk", Inter, Arial, sans-serif';
+    ctx.textAlign='left';
+    ctx.textBaseline='middle';
+
+    ctx.lineWidth=4;
+    ctx.strokeStyle=C.bg;
+    ctx.strokeText(t,X(x)+10,Y(y)-12);
+
+    ctx.fillStyle=col;
+    ctx.fillText(t,X(x)+10,Y(y)-12);
+  }
+
+  dot(h,k,5,C.ink);
+  dot(g.fx,g.fy,6.5,C.coral);
+  dot(g.px,g.py,6,C.blue);
+
+  label('V',h,k,C.ink);
+  label('F',g.fx,g.fy,C.coral);
+  label('P',g.px,g.py,C.blue);
+}
+
+function update(){
+
+  var ok=Math.abs(S.p)>=0.01;
+
+  $('warn').hidden=ok;
+
+  $('pO').textContent=fmt(S.p);
+  $('hO').textContent=fmt(S.h);
+  $('kO').textContent=fmt(S.k);
+  $('tO').textContent=fmt(S.t);
+
+  $('rV').textContent='('+fmt(S.h)+', '+fmt(S.k)+')';
+
+  if(!ok){
+
+    $('eq').textContent='p ≠ 0';
+
+    ['rF','rD','rA','rC','rP'].forEach(function(id){
+      $(id).textContent='—';
+    });
+
+    draw();
+    return;
+  }
+
+  var g=geo();
+
+  $('eq').textContent=equation();
+
+  $('rF').textContent='('+fmt(g.fx)+', '+fmt(g.fy)+')';
+  $('rD').textContent=g.dirLabel;
+  $('rA').textContent=g.axisLabel;
+  $('rC').textContent=g.open;
+
+  var a=Math.round(g.dF*100)/100;
+  var b=Math.round(g.dD*100)/100;
+
+  $('rP').innerHTML=
+    '<div>P('+fmt(g.px)+', '+fmt(g.py)+')</div>'+
+    '<div class="f">d(P, F) = '+num(a)+'</div>'+
+    '<div class="d">d(P, diretriz) = '+num(b)+'</div>'+
+    '<div class="ok">'+
+    (Math.abs(a-b)<0.005?'As duas distâncias são iguais.':'')+
+    '</div>';
+
+  draw();
+}
+
+function sync(){
+
+  $('oV').checked=S.o==='v';
+  $('oH').checked=S.o==='h';
+
+  $('p').value=S.p;
+  $('h').value=S.h;
+  $('k').value=S.k;
+  $('t').value=S.t;
+
+  $('dist').checked=S.dist;
+}
+
+function bind(id,key){
+
+  $(id).addEventListener('input',function(){
+    S[key]=Number(this.value);
+    update();
+  });
+}
+
+bind('p','p');
+bind('h','h');
+bind('k','k');
+bind('t','t');
+
+$('dist').addEventListener('change',function(){
+  S.dist=this.checked;
+  update();
+});
+
+['oV','oH'].forEach(function(id){
+
+  $(id).addEventListener('change',function(){
+    S.o=this.value;
+    update();
+  });
+
+});
+
+$('ex1').addEventListener('click',function(){
+
+  S.o='v';
+  S.p=2;
+  S.h=0;
+  S.k=0;
+  S.t=4;
+
+  sync();
+  update();
+});
+
+$('ex2').addEventListener('click',function(){
+
+  S.o='h';
+  S.p=-3;
+  S.h=0;
+  S.k=0;
+  S.t=6;
+
+  sync();
+  update();
+});
+
+if(window.ResizeObserver){
+
+  new ResizeObserver(function(){
+    draw();
+  }).observe($('cv'));
+
+}
+
+window.addEventListener('resize',draw);
+
+if(window.matchMedia){
+
+  window.matchMedia('(prefers-color-scheme: dark)')
+  .addEventListener('change',function(){
+    requestAnimationFrame(draw);
+  });
+
+}
+
+new MutationObserver(function(){
+  requestAnimationFrame(draw);
+}).observe(document.documentElement,{
+  attributes:true,
+  attributeFilter:['data-theme']
+});
+
+if(document.fonts&&document.fonts.ready){
+  document.fonts.ready.then(draw);
+}
+
+sync();
+update();
+
+})();
+</script>
+
+</body>
+</html>
